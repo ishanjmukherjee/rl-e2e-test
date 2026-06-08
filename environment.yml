@@ -1,0 +1,24 @@
+name: rl-e2e
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # vLLM drives the whole stack: installing it pulls a matched
+      # torch/transformers/CUDA set. Pin it first, let it resolve the rest.
+      # torch 2.11.0, transformers 5.10.2, tokenizers 0.22.2 come transitively.
+      - vllm==0.22.1
+      # trl does NOT pull peft -- it is an optional extra. LoRA needs it
+      # installed explicitly.
+      - trl==1.5.1
+      - peft==0.19.1
+      - wandb==0.27.2
+
+# Verified on an NVIDIA GH200 (aarch64, Hopper sm_90, driver CUDA 13.0).
+# vLLM 0.22.1 ships aarch64 wheels on PyPI -- no source build needed.
+#
+# Note: TRL 1.5.1 prints a warning that it validates vLLM 0.12.0-0.18.0, but a
+# GRPO + LoRA + vLLM colocate run (use_vllm=True, vllm_mode="colocate") trains
+# end to end at 0.22.1, off-policy importance-sampling correction included.
+# Server mode (trl vllm-serve) was not tested.
